@@ -1,3 +1,36 @@
+// Gráfico SVG simple de error vs iteración
+function ErrorChart({ historial }: { historial: any[] }) {
+    const width = 400;
+    const height = 200;
+    const padding = 40;
+    const xs = historial.map((h) => h.iter);
+    const ys = historial.map((h) => Math.abs(h.error));
+    const maxY = Math.max(...ys);
+    const minY = Math.min(...ys);
+    const maxX = Math.max(...xs);
+    const minX = Math.min(...xs);
+    // Escalado
+    const getX = (x: number) => padding + ((x - minX) / (maxX - minX || 1)) * (width - 2 * padding);
+    const getY = (y: number) => height - padding - ((y - minY) / (maxY - minY || 1)) * (height - 2 * padding);
+    // Puntos
+    const points = xs.map((x, i) => `${getX(x)},${getY(ys[i])}`).join(" ");
+    return (
+        <svg width={width} height={height} className="bg-white border rounded">
+            {/* Ejes */}
+            <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="#888" />
+            <line x1={padding} y1={padding} x2={padding} y2={height - padding} stroke="#888" />
+            {/* Línea de datos */}
+            <polyline fill="none" stroke="#2563eb" strokeWidth={2} points={points} />
+            {/* Puntos */}
+            {xs.map((x, i) => (
+                <circle key={i} cx={getX(x)} cy={getY(ys[i])} r={3} fill="#2563eb" />
+            ))}
+            {/* Etiquetas */}
+            <text x={width / 2} y={height - 5} textAnchor="middle" fontSize="12">Iteración</text>
+            <text x={10} y={height / 2} textAnchor="middle" fontSize="12" transform={`rotate(-90 10,${height / 2})`}>Error</text>
+        </svg>
+    );
+}
 
 import { useState } from "react";
 import { spawn } from "child_process";
@@ -53,18 +86,13 @@ export default function Component() {
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setLoading(true);
-        // setResult(null);
         const fd = new FormData();
         fd.append("expr", form.expr);
         fd.append("a", form.a);
         fd.append("b", form.b);
+        if (form.tol) fd.append("tol", form.tol);
         submit(fd, { method: "post" });
-        
-        // if (form.tol) fd.append("tol", form.tol);
-        // const res = await fetch("/biseccion", { method: "POST", body: fd });
-        // const data = await res.json();
-        // setResult(data);
-        setLoading(false);
+        // setLoading(false) se debe manejar con un efecto si realmente quieres mostrar loading
     };
 
     return (
@@ -73,7 +101,7 @@ export default function Component() {
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                     <label className="block font-medium">Expresión f(x):</label>
-                    <input name="expr" required className="w-full border rounded px-3 py-2" placeholder="Ej: x**3 - x - 2" value={form.expr} onChange={handleChange} />
+                    <input name="expr" required className="w-full border rounded p x-3 py-2" placeholder="Ej: x**3 - x - 2" value={form.expr} onChange={handleChange} />
                 </div>
                 <div className="flex gap-4">
                     <div className="flex-1">
@@ -103,10 +131,17 @@ export default function Component() {
                                 <summary className="cursor-pointer font-medium">Ver historial de iteraciones</summary>
                                 <pre className="bg-gray-100 p-2 rounded text-xs overflow-x-auto mt-2">{JSON.stringify(result.historial, null, 2)}</pre>
                             </details>
+                            {Array.isArray(result.historial) && result.historial.length > 1 && (
+                                <div className="mt-6">
+                                    <h2 className="font-semibold mb-2">Error vs Iteración</h2>
+                                    <ErrorChart historial={result.historial} />
+                                </div>
+                            )}
                         </div>
                     )}
                 </div>
             )}
+
         </div>
     );
 }
