@@ -58,15 +58,18 @@ export default function SistemaAcoplado() {
         Sistema Acoplado Lineal Homogéneo
       </h1>
 
-      <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4">
+      {/* Formulario */}
+      <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4 mb-6">
         {["a", "b", "c", "d"].map((v) => (
           <div key={v}>
-            <label className="block font-medium">{v}:</label>
+            <label className="block font-medium text-gray-700 mb-1">
+              {v}:
+            </label>
             <input
               name={v}
               type="number"
               step="any"
-              className="w-full border rounded px-3 py-2"
+              className="w-full border rounded px-3 py-2 focus:ring focus:ring-blue-200"
               value={(form as any)[v]}
               onChange={handleChange}
             />
@@ -83,50 +86,108 @@ export default function SistemaAcoplado() {
         </div>
       </form>
 
+      {/* Resultados */}
       {result && (
-        <div className="mt-8">
+        <div className="space-y-6">
           {result.error ? (
-            <div className="text-red-600 font-semibold">
+            <div className="text-red-600 font-semibold text-center">
               Error: {result.error}
             </div>
           ) : (
-            <div>
-              <h2 className="text-lg font-semibold mb-2">Resultados</h2>
-              <p className="text-sm text-gray-600">
-                Tipo de equilibrio:{" "}
-                <span className="font-semibold text-blue-700">
-                  {result.equilibrium_type}
-                </span>
-              </p>
-
-              {/* <div className="mt-3">
-                <h3 className="font-semibold">Autovalores:</h3>
-                <pre className="bg-gray-100 rounded p-3 text-sm overflow-auto">
-                  {JSON.stringify(result.eigenvalues, null, 2)}
-                </pre>
+            <>
+              {/* Tipo de equilibrio */}
+              <div className="bg-gray-50 border-l-4 border-blue-600 p-4 rounded">
+                <h2 className="text-lg font-semibold mb-1 text-blue-700">
+                  Tipo de equilibrio
+                </h2>
+                <p>
+                  <strong>Clasificación:</strong>{" "}
+                  <span className="text-gray-800">{result.equilibrium_type}</span>
+                </p>
+                <p>
+                  <strong>Traza:</strong> {result.trace?.toFixed?.(3)}{" "}
+                  <strong>Determinante:</strong>{" "}
+                  {result.determinant?.toFixed?.(3)}
+                </p>
               </div>
 
-              <div className="mt-3">
-                <h3 className="font-semibold">Autovectores:</h3>
-                <pre className="bg-gray-100 rounded p-3 text-sm overflow-auto">
-                  {JSON.stringify(result.eigenvectors, null, 2)}
-                </pre>
-              </div> */}
-              <div className="mt-3">
-                <h3 className="font-semibold">Autovalores y autovectores:</h3>
-                <pre className="bg-gray-100 rounded p-3 text-sm overflow-auto">
-                  {JSON.stringify(result.eigen_data, null, 2)}
-                </pre>
-              </div>
+              {/* Autovalores y autovectores */}
+              {Array.isArray(result.eigen_data) && result.eigen_data.length > 0 && (
+                <div className="bg-gray-50 border-l-4 border-green-600 p-4 rounded">
+                  <h2 className="text-lg font-semibold mb-2 text-green-700">
+                    Autovalores y autovectores
+                  </h2>
+                  <ul className="space-y-3">
+                    {result.eigen_data.map((ev: any, i: number) => (
+                      <li
+                        key={i}
+                        className="bg-white border rounded p-3 shadow-sm text-gray-800"
+                      >
+                        <p>
+                          <strong>λ =</strong> {ev.valor}{" "}
+                          <span className="text-sm text-gray-500">
+                            (multiplicidad {ev.multiplicidad})
+                          </span>
+                        </p>
+                        {ev.vectores?.length > 0 && (
+                          <p className="text-sm mt-1">
+                            <strong>v:</strong> {ev.vectores.join(", ")}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
+              {/* Soluciones */}
+              {result.solutions && (
+                <div className="bg-gray-50 border-l-4 border-yellow-500 p-4 rounded">
+                  <h2 className="text-lg font-semibold mb-2 text-yellow-700">
+                    Soluciones simbólicas
+                  </h2>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="bg-white border rounded p-3">
+                      <strong>x(t):</strong>
+                      <p className="text-gray-700 break-words mt-1">
+                        {result.solutions["x(t)"]}
+                      </p>
+                    </div>
+                    <div className="bg-white border rounded p-3">
+                      <strong>y(t):</strong>
+                      <p className="text-gray-700 break-words mt-1">
+                        {result.solutions["y(t)"]}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
 
-              <div className="mt-3">
-                <h3 className="font-semibold">Soluciones simbólicas:</h3>
-                <pre className="bg-gray-50 rounded p-3 text-xs text-gray-700">
-                  {JSON.stringify(result.solutions, null, 2)}
-                </pre>
-              </div>
-            </div>
+              {/* Matriz exponencial */}
+              {result.expAt && (
+                <div className="bg-gray-50 border-l-4 border-purple-500 p-4 rounded">
+                  <h2 className="text-lg font-semibold mb-2 text-purple-700">
+                    Matriz exponencial e<sup>At</sup>
+                  </h2>
+                  <table className="table-auto border-collapse border border-gray-300 rounded w-full text-center">
+                    <tbody>
+                      {result.expAt.map((row: string[], i: number) => (
+                        <tr key={i}>
+                          {row.map((v, j) => (
+                            <td
+                              key={j}
+                              className="border border-gray-300 p-2 text-gray-700"
+                            >
+                              {v}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </>
           )}
         </div>
       )}

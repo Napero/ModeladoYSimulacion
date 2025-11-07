@@ -44,7 +44,7 @@ export default function Home() {
         <li>
           <a href="/sistemasDinamicos" style={{ textDecoration: "none", color: "#333", fontWeight: "bold" }}>Sistemas Dinámicos</a>
         </li>
-        <li>
+        {/* <li>
           <a href="/bifurcacion" style={{ textDecoration: "none", color: "#333", fontWeight: "bold" }}>Bifurcación</a>
         </li>
         <li>
@@ -52,6 +52,21 @@ export default function Home() {
         </li>
         <li>
           <a href="/sistemaAcoplado" style={{ textDecoration: "none", color: "#333", fontWeight: "bold" }}>Sistema Acoplado</a>
+        </li> */}
+        <li>
+          <a href="/hartmanGrobman" style={{ textDecoration: "none", color: "#333", fontWeight: "bold" }}>Hartman–Grobman</a>
+        </li>
+        <li>
+          <a href="/existenciaUnicidad" style={{ textDecoration: "none", color: "#333", fontWeight: "bold" }}>Existencia y Unicidad</a>
+        </li>
+        <li>
+          <a href="/lyapunov" style={{ textDecoration: "none", color: "#333", fontWeight: "bold" }}>Lyapunov</a>
+        </li>
+        <li>
+          <a href="/poincareBendixson" style={{ textDecoration: "none", color: "#333", fontWeight: "bold" }}>Poincaré-Bendixson</a>
+        </li>
+        <li>
+          <a href="/lasalle" style={{ textDecoration: "none", color: "#333", fontWeight: "bold" }}>Lasalle</a>
         </li>
       </ul>
     </nav>

@@ -15,6 +15,13 @@ export default [
         route("bifurcacion", "routes/bifurcacion.tsx"),
         route("sistemaDesacoplado", "routes/sistemaDesacoplado.tsx"),
         route("sistemaAcoplado", "routes/sistemaAcoplado.tsx"),
+
+        //SEGUNDO PARCIAL
+        route("hartmanGrobman", "routes/hartmanGrobman.tsx"),
+        route("existenciaUnicidad", "routes/existenciaUnicidad.tsx"),
+        route("lyapunov", "routes/lyapunov.tsx"),
+        route("poincareBendixson", "routes/poincareBendixson.tsx"),
+        route("lasalle", "routes/lasalle.tsx"),
     ]),
 
 ] satisfies RouteConfig;
