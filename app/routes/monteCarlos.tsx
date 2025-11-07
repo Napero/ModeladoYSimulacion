@@ -32,7 +32,7 @@ function ErrorChart({ historial }: { historial: any[] }) {
     );
 }
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { spawn } from "child_process";
 import { useActionData, useSubmit, type ActionFunctionArgs } from "react-router";
 
@@ -81,6 +81,11 @@ export default function Component() {
 
     const data = useActionData<typeof action>();
     const result = data?.result ?? data;
+
+    // Permite volver a calcular varias veces
+    useEffect(() => {
+        if (data) setLoading(false);
+    }, [data]);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -136,6 +141,8 @@ export default function Component() {
                             <div className="mb-2">Área del rectángulo: {result.rect_area}</div>
                             <div className="mb-2">Éxitos: {result.exitos}</div>
                             <div className="mb-2">Promedio f(x) muestras: {result.fx_sample_mean}</div>
+                            <div className="mb-2">Promedio f(x): {result.fx_sample_mean} * {result.rect_area} =  {result.fx_sample_mean * result.rect_area}</div>
+                        
                         </div>
                     )}
                 </div>

@@ -32,7 +32,7 @@ function ErrorChart({ historial }: { historial: any[] }) {
     );
 }
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { spawn } from "child_process";
 import { useActionData, useSubmit, type ActionFunctionArgs } from "react-router";
 
@@ -83,6 +83,11 @@ export default function Component() {
     const data = useActionData<typeof action>();
     const result = data?.result ?? data;
 
+    // Permite volver a calcular varias veces
+    useEffect(() => {
+        if (data) setLoading(false);
+    }, [data]);
+
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setLoading(true);
@@ -96,7 +101,7 @@ export default function Component() {
     };
 
     return (
-        <div className="max-w-xl mx-auto mt-10 p-6 bg-white rounded-lg shadow-lg">
+    <div className="max-w-4xl mx-auto mt-10 p-6 bg-white rounded-lg shadow-lg">
             <h1 className="text-2xl font-bold mb-4 text-center">Método de Bisección</h1>
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
@@ -127,10 +132,35 @@ export default function Component() {
                         <div>
                             <div className="mb-2 font-semibold">Raíz encontrada: <span className="text-green-700">{result.raiz}</span></div>
                             <div className="mb-2">Convergió: {result.convergio ? "Sí" : "No"}</div>
-                            <details className="mt-2">
-                                <summary className="cursor-pointer font-medium">Ver historial de iteraciones</summary>
-                                <pre className="bg-gray-100 p-2 rounded text-xs overflow-x-auto mt-2">{JSON.stringify(result.historial, null, 2)}</pre>
-                            </details>
+                            <div className="mt-6">
+                                <h2 className="font-semibold mb-2">Historial de iteraciones</h2>
+                                {Array.isArray(result.historial) && result.historial.length > 0 ? (
+                                    <div className="mt-2">
+                                        <table className="w-full text-xs border border-gray-300 rounded" style={{ minWidth: 700 }}>
+                                            <thead className="bg-gray-100">
+                                                <tr>
+                                                    {Object.keys(result.historial[0]).map((key) => (
+                                                        <th key={key} className="px-3 py-1 border-b border-gray-200 text-left font-semibold">{key}</th>
+                                                    ))}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {result.historial.map((row: any, i: number) => (
+                                                    <tr key={i} className="even:bg-gray-50">
+                                                        {Object.values(row).map((val, j) => {
+                                                            let display: string | number = val;
+                                                            if (typeof val === "number") display = val.toPrecision(8);
+                                                            return <td key={j} className="px-3 py-1 border-b border-gray-100">{display}</td>;
+                                                        })}
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                ) : (
+                                    <div className="text-gray-500">Sin historial</div>
+                                )}
+                            </div>
                             {Array.isArray(result.historial) && result.historial.length > 1 && (
                                 <div className="mt-6">
                                     <h2 className="font-semibold mb-2">Error vs Iteración</h2>
